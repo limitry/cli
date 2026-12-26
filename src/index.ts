@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import {
   buildParamsHashPreimage,
@@ -318,7 +319,16 @@ export function main(): void {
   });
 }
 
-// Run only when invoked directly as CLI entrypoint
-if (process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname)) {
+export function isDirectExecution(argv1: string | undefined, moduleUrl: string): boolean {
+  if (!argv1) return false;
+  try {
+    return realpathSync(argv1) === realpathSync(fileURLToPath(moduleUrl));
+  } catch {
+    return resolve(argv1) === resolve(fileURLToPath(moduleUrl));
+  }
+}
+
+// Run only when invoked directly as CLI entrypoint (including via npm/npx .bin symlinks)
+if (isDirectExecution(process.argv[1], import.meta.url)) {
   main();
 }

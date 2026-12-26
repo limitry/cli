@@ -1,8 +1,9 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { runCli } from "./index.ts";
+import { isDirectExecution, runCli } from "./index.ts";
 
 function captureIo(cwd: string, fetchImpl?: typeof globalThis.fetch) {
   const out: string[] = [];
@@ -130,6 +131,19 @@ describe("@limitry/cli", () => {
         "POST https://api.limitry.test/v1/actions",
         "PUT https://api.limitry.test/v1/policy",
       ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("detects direct execution through npm/npx bin symlinks", () => {
+    const dir = mkdtempSync(join(tmpdir(), "limitry-cli-bin-"));
+    try {
+      const targetUrl = new URL("./index.ts", import.meta.url).href;
+      const linkPath = join(dir, "limitry");
+      symlinkSync(fileURLToPath(targetUrl), linkPath);
+      expect(isDirectExecution(linkPath, targetUrl)).toBe(true);
+      expect(isDirectExecution(join(dir, "other.js"), targetUrl)).toBe(false);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
