@@ -1,28 +1,41 @@
 {
   "name": "@limitry/cli",
-  "version": "0.1.0",
+  "version": "1.0.0-rc.23",
   "type": "module",
   "engines": {
     "node": ">=20"
   },
   "bin": {
-    "limitry": "./src/index.ts"
+    "limitry": "./dist/index.js"
   },
   "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && chmod +x dist/index.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
-    "@limitry/sdk": "^0.1.0"
+    "@limitry/sdk": "1.0.0-rc.23"
   },
   "devDependencies": {
     "@types/node": "^26.0.0",
     "typescript": "^7.0.0",
     "vitest": "^5.0.0"
   },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "homepage": "https://limitry.com",
   "repository": {
     "type": "git",
     "url": "https://github.com/limitry/cli.git"
+  },
+  "bugs": {
+    "url": "https://github.com/limitry/cli/issues"
   }
 }

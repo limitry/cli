@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import {
@@ -21,7 +21,10 @@ export interface CliIo {
   fetch: typeof globalThis.fetch;
 }
 
-const VERSION = "0.1.0";
+const pkgJson = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as {
+  version?: string;
+};
+const VERSION = pkgJson.version ?? "0.1.0";
 
 const HELP_TEXT = `limitry v${VERSION} — Local guardrail policy testing, manifest export, and sync
 
